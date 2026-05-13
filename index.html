@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>老家记忆 - 珍藏家乡的每一刻</title>
+  <!-- 引入图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* 全局样式重置 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Microsoft YaHei', sans-serif;
+    }
+
+    /* 全局变量 - 方便修改颜色 */
+    :root {
+      --primary-color: #8B4513; /* 主色调：棕褐色（复古感） */
+      --secondary-color: #D2B48C;
+      --light-color: #F5F5DC;
+      --dark-color: #3E2723;
+      --shadow: 0 4px 12px rgba(0,0,0,0.15);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      background-color: var(--light-color);
+      color: var(--dark-color);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* 导航栏样式 */
+    header {
+      background-color: white;
+      box-shadow: var(--shadow);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      transition: var(--transition);
+    }
+
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--dark-color);
+      font-weight: 500;
+      transition: var(--transition);
+      padding: 0.5rem 0;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-color);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--primary-color);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* 英雄区 / 封面区 */
+    .hero {
+      height: 100vh;
+      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('https://picsum.photos/id/1036/1920/1080');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      padding: 0 1rem;
+      margin-top: 70px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      animation: fadeUp 1s ease;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      max-width: 800px;
+      margin-bottom: 2rem;
+      animation: fadeUp 1s ease 0.2s both;
+    }
+
+    .btn {
+      padding: 1rem 2.5rem;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-block;
+      animation: fadeUp 1s ease 0.4s both;
+    }
+
+    .btn:hover {
+      background-color: #6d3510;
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    /* 动画 */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 主内容区 */
+    .container {
+      max-width: 1200px;
+      margin: 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      width: 80px;
+      height: 3px;
+      background-color: var(--secondary-color);
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* 分类筛选栏 */
+    .filter-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.5rem;
+      border: 2px solid var(--secondary-color);
+      background: white;
+      color: var(--dark-color);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    /* 图片网格布局 */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .gallery-item {
+      height: 250px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.1);
+    }
+
+    .gallery-item .overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.7));
+      color: white;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .gallery-item:hover .overlay {
+      opacity: 1;
+    }
+
+    /* 全屏预览模态框 */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-content {
+      max-width: 90%;
+      max-height: 90vh;
+      border-radius: 8px;
+      animation: zoom 0.3s ease;
+    }
+
+    @keyframes zoom {
+      from {transform: scale(0.8); opacity: 0;}
+      to {transform: scale(1); opacity: 1;}
+    }
+
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .close:hover {
+      color: var(--secondary-color);
+    }
+
+    /* 页脚 */
+    footer {
+      background-color: var(--dark-color);
+      color: white;
+      text-align: center;
+      padding: 3rem 1rem;
+      margin-top: 4rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .social-links a {
+      color: white;
+      font-size: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .social-links a:hover {
+      color: var(--secondary-color);
+      transform: translateY(-3px);
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 768px) {
+      .nav-links {
+        gap: 1rem;
+      }
+      
+      .gallery {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+      
+      .gallery-item {
+        height: 200px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .hero {
+        margin-top: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 导航栏 -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <i class="fas fa-home"></i>
+        <span>老家记忆</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#home">首页</a></li>
+        <li><a href="#gallery">图片集</a></li>
+        <li><a href="#about">关于家乡</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- 封面区域 -->
+  <section class="hero" id="home">
+    <h1>这里是我的老家</h1>
+    <p>一草一木皆是回忆，一山一水都是乡愁</p>
+    <a href="#gallery" class="btn">查看家乡照片</a>
+  </section>
+
+  <!-- 图片展示区 -->
+  <section class="container" id="gallery">
+    <h2 class="section-title">家乡影像集</h2>
+    
+    <!-- 分类筛选按钮 -->
+    <div class="filter-buttons">
+      <button class="filter-btn active" data-filter="all">全部照片</button>
+      <button class="filter-btn" data-filter="scenery">自然风光</button>
+      <button class="filter-btn" data-filter="building">老房建筑</button>
+      <button class="filter-btn" data-filter="life">生活记忆</button>
+    </div>
+
+    <!-- 图片网格 -->
+    <div class="gallery">
+      <!-- 自然风光 -->
+      <div class="gallery-item" data-category="scenery">
+        <img loading="lazy" src="https://picsum.photos/id/158/800/600" alt="老家山水">
+        <div class="overlay">家乡的青山绿水</div>
+      </div>
+      <div class="gallery-item" data-category="scenery">
+        <img loading="lazy" src="https://picsum.photos/id/164/800/600" alt="乡间小路">
+        <div class="overlay">乡间小路</div>
+      </div>
+      
+      <!-- 老房建筑 -->
+      <div class="gallery-item" data-category="building">
+        <img loading="lazy" src="https://picsum.photos/id/241/800/600" alt="老房子">
+        <div class="overlay">童年居住的老房</div>
+      </div>
+      <div class="gallery-item" data-category="building">
+        <img loading="lazy" src="https://picsum.photos/id/304/800/600" alt="古旧院落">
+        <div class="overlay">老家院落</div>
+      </div>
+      
+      <!-- 生活记忆 -->
+      <div class="gallery-item" data-category="life">
+        <img loading="lazy" src="https://picsum.photos/id/429/800/600" alt="田园风光">
+        <div class="overlay">老家田园</div>
+      </div>
+      <div class="gallery-item" data-category="life">
+        <img loading="lazy" src="https://picsum.photos/id/457/800/600" alt="家乡日落">
+        <div class="overlay">家乡的日落</div>
+      </div>
+      <div class="gallery-item" data-category="scenery">
+        <img loading="lazy" src="https://picsum.photos/id/1036/800/600" alt="山林景色">
+        <div class="overlay">老家后山</div>
+      </div>
+      <div class="gallery-item" data-category="building">
+        <img loading="lazy" src="https://picsum.photos/id/433/800/600" alt="乡村小巷">
+        <div class="overlay">老家小巷</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 关于家乡 -->
+  <section class="container" id="about">
+    <h2 class="section-title">关于我的家乡</h2>
+    <div style="max-width: 800px; margin: 0 auto; text-align: center; font-size: 1.1rem; line-height: 1.8;">
+      <p>这里是生我养我的地方，没有城市的喧嚣，只有宁静的生活。</p>
+      <p style="margin: 1rem 0;">每一张照片，都记录着家乡的变化，珍藏着最珍贵的回忆。</p>
+      <p>无论走多远，这里永远是我心中最温暖的港湾。</p>
+    </div>
+  </section>
+
+  <!-- 全屏图片预览 -->
+  <div class="modal" id="imageModal">
+    <span class="close">&times;</span>
+    <img class="modal-content" id="modalImage">
+  </div>
+
+  <!-- 页脚 -->
+  <footer>
+    <div class="footer-content">
+      <h3>老家记忆 · 珍藏乡愁</h3>
+      <div class="social-links">
+        <a href="#"><i class="fas fa-heart"></i></a>
+        <a href="#"><i class="fas fa-camera"></i></a>
+        <a href="#"><i class="fas fa-map-marker-alt"></i></a>
+      </div>
+      <p>&copy; 2025 我的老家 | 珍藏每一份美好回忆</p>
+    </div>
+  </footer>
+
+  <script>
+    // 导航栏滚动效果
+    window.addEventListener('scroll', function() {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.style.backgroundColor = 'rgba(255,255,255,0.95)';
+      } else {
+        header.style.backgroundColor = 'white';
+      }
+    });
+
+    // 图片筛选功能
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const galleryItems = document.querySelectorAll('.gallery-item');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // 激活按钮样式
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const filter = btn.getAttribute('data-filter');
+        
+        // 筛选图片
+        galleryItems.forEach(item => {
+          const category = item.getAttribute('data-category');
+          if (filter === 'all' || filter === category) {
+            item.style.display = 'block';
+            // 延迟显示动画
+            setTimeout(() => {
+              item.style.opacity = '1';
+              item.style.transform = 'scale(1)';
+            }, 100);
+          } else {
+            item.style.opacity = '0';
+            item.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+              item.style.display = 'none';
+            }, 300);
+          }
+        });
+      });
+    });
+
+    // 全屏预览图片
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    const galleryImages = document.querySelectorAll('.gallery-item img');
+
+    galleryImages.forEach(img => {
+      img.addEventListener('click', () => {
+        modal.style.display = 'flex';
+        modalImg.src = img.src;
+        // 禁止背景滚动
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    // 关闭预览
+    const closeBtn = document.querySelector('.close');
+    closeBtn.addEventListener('click', () => {
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    });
+
+    // 点击空白处关闭预览
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    });
+
+    // 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+</body>
+</html>
